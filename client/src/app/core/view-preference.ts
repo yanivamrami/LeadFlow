@@ -51,3 +51,23 @@ export function writeViewPreference(view: DashboardView): void {
     // session — losing it on reload beats failing the click.
   }
 }
+
+export const COLLAPSED_KEY = 'lf-board-collapsed';
+
+/** Ids of the board columns the user minimised. Anything unreadable means none are. */
+export function readCollapsedColumns(): ReadonlySet<string> {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '[]');
+    return new Set(Array.isArray(stored) ? stored.filter((id) => typeof id === 'string') : []);
+  } catch {
+    return new Set();
+  }
+}
+
+export function writeCollapsedColumns(ids: ReadonlySet<string>): void {
+  try {
+    localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...ids]));
+  } catch {
+    // Same as above: the choice holds for this session.
+  }
+}

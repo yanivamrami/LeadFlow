@@ -21,6 +21,12 @@
   min-inline-size: 0;
 }
 
+/* Board view fills the screen and its columns scroll, not the page. Under 900px the day
+   sheet is still a band above it, so the board gets one screen minus the fixed band + tabs. */
+.dash--board lf-board {
+  block-size: calc(100dvh - 122px);
+}
+
 /* search + view toggle */
 .tools {
   display: flex;
@@ -177,6 +183,38 @@
     grid-template-columns: clamp(300px, 31vw, 420px) minmax(0, 1fr);
     align-items: stretch;
     min-block-size: calc(100vh - 76px);
+  }
+
+  .dash--board {
+    grid-template-rows: minmax(0, 1fr);
+    /* 76px is the masthead with its rule.
+       ponytail: the offline strip is not subtracted, so the page scrolls by its height while
+       offline; make the shell a flex column if that ever matters. */
+    block-size: calc(100dvh - 76px);
+    min-block-size: 480px;
+  }
+  .dash--board .dash__main {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+  .dash--board .tools,
+  .dash--board .filters { flex: 0 0 auto; }
+  .dash--board lf-board {
+    flex: 1 1 0;
+    block-size: auto;
+    min-block-size: 0;
+  }
+  /* a workload taller than the screen scrolls in its own column too */
+  .dash--board .dash__sheet {
+    display: block;
+    overflow-y: auto;
+    background: var(--lf-day);
+    --lf-scroll-thumb: var(--lf-fixed-ink);
+  }
+  .dash--board lf-day-sheet {
+    block-size: auto;
+    min-block-size: 100%;
   }
 
   .tools { padding: 20px var(--lf-space-6) 0; }

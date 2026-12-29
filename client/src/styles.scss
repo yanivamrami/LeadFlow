@@ -4,3 +4,21 @@
    The CDK overlay stylesheet positions popup containers (the per-row lead menu). */
 @import './theme/tokens.css';
 @import '@angular/cdk/overlay-prebuilt.css';
+
+/* Thin brand scrollbar: a 4px muted-ink bar, red under the pointer, on a transparent track.
+   Browsers without ::-webkit-scrollbar (Firefox) get the standard properties instead. */
+.lf-scroll::-webkit-scrollbar { inline-size: 8px; block-size: 4px; }
+.lf-scroll::-webkit-scrollbar-track { background: transparent; }
+.lf-scroll::-webkit-scrollbar-thumb { background: var(--lf-scroll-thumb, var(--lf-muted)); }
+.lf-scroll::-webkit-scrollbar-thumb:vertical {
+  /* 4px of the 8 is air between the bar and the cards */
+  border-inline-start: 4px solid transparent;
+  background-clip: padding-box;
+}
+.lf-scroll::-webkit-scrollbar-thumb:hover { background-color: var(--lf-red); }
+@supports not selector(::-webkit-scrollbar) {
+  .lf-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--lf-scroll-thumb, var(--lf-muted)) transparent;
+  }
+}

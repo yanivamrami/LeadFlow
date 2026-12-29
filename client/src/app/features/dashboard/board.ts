@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
   CdkDrag,
@@ -7,11 +7,13 @@ import {
   CdkDropList,
   CdkDropListGroup,
 } from '@angular/cdk/drag-drop';
+import { LucideChevronDown } from '@lucide/angular';
 
 import { COPY, formatWhen } from '../../core/copy';
 import { GuidanceService } from '../../core/guidance.service';
 import { Attention, CHECKLIST_ITEMS, Lead, Stage } from '../../core/lead.model';
 import { LeadsStore } from '../../core/leads.store';
+import { readCollapsedColumns, writeCollapsedColumns } from '../../core/view-preference';
 import { LeadMenu } from '../../shared/lead-menu';
 import { ValuePipe } from '../../shared/format.pipes';
 
@@ -39,6 +41,7 @@ export interface BoardRow {
     CdkDrag,
     CdkDragPlaceholder,
     LeadMenu,
+    LucideChevronDown,
     ValuePipe,
   ],
   templateUrl: './board.html',
@@ -51,6 +54,9 @@ export class Board {
 
   protected readonly copy = COPY;
   protected readonly checklistTotal = CHECKLIST_ITEMS.length;
+
+  /** Minimised columns: header only, still a drop target. Remembered on this device. */
+  protected readonly collapsed = signal(readCollapsedColumns());
 
   /**
    * Columns whose cards already carry their urgency flag and note line. `attention(lead)`
@@ -84,6 +90,13 @@ export class Board {
       return COPY.board.checklistProgress(lead.checklistAnswered, this.checklistTotal);
     }
     return formatWhen(lead.lastTouchAt, now);
+  }
+
+  protected toggle(stageId: string): void {
+    const next = new Set(this.collapsed());
+    if (!next.delete(stageId)) next.add(stageId);
+    this.collapsed.set(next);
+    writeCollapsedColumns(next);
   }
 
   protected drop(event: CdkDragDrop<Stage>, stage: Stage): void {

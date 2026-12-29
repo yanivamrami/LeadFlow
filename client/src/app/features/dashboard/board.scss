@@ -11,7 +11,10 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(200px, 1fr);
-  grid-template-rows: auto auto auto;
+  /* the cards take whatever height is left, and each column scrolls inside it */
+  grid-template-rows: auto auto minmax(92px, 1fr);
+  box-sizing: border-box;
+  block-size: 100%;
   column-gap: 14px;
   row-gap: 0;
   padding: var(--lf-space-6) var(--lf-space-8) var(--lf-space-8);
@@ -34,6 +37,7 @@
    still start on the same line as everyone else's. */
 .col__hd {
   grid-row: 1;
+  position: relative;
   display: flex;
   align-items: baseline;
   gap: var(--lf-space-2);
@@ -64,6 +68,36 @@
   line-height: 1.05;
 }
 
+/* The name is the button; its hit area is the whole ink block. */
+.col__toggle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.col__toggle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.col__toggle:focus-visible { outline: none; }
+.col__toggle:focus-visible::after {
+  outline: 3px solid var(--lf-day);
+  outline-offset: -3px;
+}
+
+.col__chevron {
+  flex: 0 0 auto;
+  align-self: center;
+  inline-size: 18px;
+  block-size: 18px;
+  stroke-width: 2.4;
+}
+.col__chevron--open { rotate: 180deg; }
+
 .col__count {
   margin-inline-start: auto;
   font-size: 12px;
@@ -85,7 +119,8 @@
   grid-row: 3;
   /* the cards' own floor is 0: whatever they hold, the stack stays inside the column */
   min-inline-size: 0;
-  min-block-size: 92px;
+  min-block-size: 0;
+  overflow-y: auto;
   padding-block-end: var(--lf-space-2);
 }
 

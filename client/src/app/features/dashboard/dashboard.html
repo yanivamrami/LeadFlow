@@ -10,8 +10,8 @@
     </button>
   </div>
 } @else {
-<div class="dash">
-  <div class="dash__sheet">
+<div class="dash" [class.dash--board]="view() === 'board'">
+  <div class="dash__sheet lf-scroll">
     <lf-day-sheet />
   </div>
 

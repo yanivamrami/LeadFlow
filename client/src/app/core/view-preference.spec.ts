@@ -1,8 +1,11 @@
 import {
+  COLLAPSED_KEY,
   DEFAULT_VIEW,
   VIEW_KEY,
   isDashboardView,
+  readCollapsedColumns,
   readViewPreference,
+  writeCollapsedColumns,
   writeViewPreference,
 } from './view-preference';
 
@@ -55,5 +58,22 @@ describe('view preference', () => {
     expect(isDashboardView('')).toBe(false);
     expect(isDashboardView(null)).toBe(false);
     expect(isDashboardView('Board')).toBe(false);
+  });
+});
+
+describe('collapsed board columns', () => {
+  afterEach(() => localStorage.removeItem(COLLAPSED_KEY));
+
+  it('reads back what was minimised', () => {
+    writeCollapsedColumns(new Set(['lost', 'won']));
+    expect([...readCollapsedColumns()]).toEqual(['lost', 'won']);
+  });
+
+  it('opens every column when the stored value is absent or corrupted', () => {
+    expect(readCollapsedColumns().size).toBe(0);
+    for (const bad of ['{', 'null', '7', '{"a":1}']) {
+      localStorage.setItem(COLLAPSED_KEY, bad);
+      expect(readCollapsedColumns().size).toBe(0);
+    }
   });
 });

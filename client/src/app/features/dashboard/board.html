@@ -1,9 +1,20 @@
-<div class="board" cdkDropListGroup>
+<div class="board lf-scroll" cdkDropListGroup>
   @for (column of columns(); track column.stage.id) {
+    @let isCollapsed = collapsed().has(column.stage.id);
     <section class="col" [class]="'col--' + column.stage.kind" [attr.aria-label]="column.stage.name">
       <header class="col__hd">
-        <h3 class="col__name">{{ column.stage.name }}</h3>
+        <h3 class="col__name">
+          <button
+            type="button"
+            class="col__toggle"
+            [attr.aria-expanded]="!isCollapsed"
+            (click)="toggle(column.stage.id)"
+          >
+            {{ column.stage.name }}
+          </button>
+        </h3>
         <span class="col__count lf-num">{{ column.leads.length }}</span>
+        <svg lucideChevronDown class="col__chevron" [class.col__chevron--open]="!isCollapsed" aria-hidden="true"></svg>
       </header>
 
       <!-- What the stage IS, never what to do about it: a column of "what to do next" beside
@@ -11,17 +22,17 @@
            Read off the stage row rather than a copy map, so a stage the user created shows
            their own words — and a stage they never described shows nothing at all, which is
            honest where a generic line would not be. -->
-      @if (guidance.verbose() && column.stage.meaning) {
+      @if (guidance.verbose() && column.stage.meaning && !isCollapsed) {
         <p class="col__meaning">{{ column.stage.meaning }}</p>
       }
 
       <div
-        class="col__drop"
+        class="col__drop lf-scroll"
         cdkDropList
         [cdkDropListData]="column.stage"
         (cdkDropListDropped)="drop($event, column.stage)"
       >
-        @for (row of column.leads; track row.lead.id) {
+        @for (row of isCollapsed ? [] : column.leads; track row.lead.id) {
           <article
             class="card"
             [class]="'card--' + row.attention"
@@ -55,7 +66,9 @@
             <p class="card__when">{{ row.note }}</p>
           </article>
         } @empty {
-          <p class="col__empty">{{ copy.board.emptyColumn }}</p>
+          @if (!isCollapsed) {
+            <p class="col__empty">{{ copy.board.emptyColumn }}</p>
+          }
         }
       </div>
     </section>
