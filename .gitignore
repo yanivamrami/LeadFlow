@@ -36,3 +36,6 @@ client/supabase/.temp/
 # Agent worktrees — these are live git checkouts, not project files.
 # Committing them would nest a working tree inside history.
 .claude/worktrees/
+
+# Local secrets for API consumers (leads-api read token)
+appsettings.json

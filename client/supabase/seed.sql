@@ -36,3 +36,9 @@ insert into public.capture_tokens (tenant_id, token_hash, label)
 select tenant_id, extensions.digest('local-dev-token', 'sha256'), 'local dev'
   from public.memberships
  where user_id = '4951b380-eae0-4a1e-919b-fd6fe97479c6' and role = 'owner';
+
+-- A read+write token for the local leads-api function. Bearer value: local-read-token.
+insert into public.api_read_tokens (tenant_id, token_hash, label, can_write)
+select tenant_id, extensions.digest('local-read-token', 'sha256'), 'local dev', true
+  from public.memberships
+ where user_id = '4951b380-eae0-4a1e-919b-fd6fe97479c6' and role = 'owner';
